@@ -1,0 +1,36 @@
+# Fly.io 배포 설정
+# TODO: app 이름을 실제 봇 이름으로 변경 (소문자, 하이픈 허용)
+app = "my-bot-name"
+primary_region = "nrt"  # 도쿄 리전 (한국 사용자 기준 최적)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  DB_PATH = "/data/bot.db"
+  # TODO: BOT_NAME을 실제 봇 이름으로 설정
+  BOT_NAME = "MyBot"
+
+# 민감한 환경변수는 fly secrets set 으로 설정
+# fly secrets set BOT_TOKEN=xxx
+# fly secrets set LEMONSQUEEZY_API_KEY=xxx
+# fly secrets set DISCORD_WEBHOOK_URL=xxx
+
+[mounts]
+  # SQLite DB 파일 영속 저장
+  source = "bot_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+
+# 헬스체크 (선택적 — HTTP 서버 없으면 제거)
+# [[services]]
+#   internal_port = 8080
+#   protocol = "tcp"
+#   [[services.http_checks]]
+#     path = "/health"
+#     interval = "30s"
+#     timeout = "5s"
